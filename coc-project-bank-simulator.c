@@ -3,13 +3,13 @@
 #include <math.h>
 #include <time.h>
 
-// struct defining a customer in the queue
+// Queue node representing a bank customer
 typedef struct Customer {
-    int arrival_time;  // Minute the customer arrived 
-    struct Customer *next;  //pointer to next customer 
+    int arrival_time;
+    struct Customer *next;
 } Customer;
 
-// Generate a poission distrubuted random number with mean lambda 
+// Utility for Poisson arrivals per minute
 int poisson(double lambda) {
     double L = exp(-lambda);
     double p = 1.0;
@@ -21,7 +21,7 @@ int poisson(double lambda) {
     return k - 1;
 }
 
-// Adds a new customer node at the end of the queue 
+// Queue management: add customer at end
 void add_customer(Customer **front, int arrival_time) {
     Customer *new_customer = malloc(sizeof(Customer));
     new_customer->arrival_time = arrival_time;
@@ -36,11 +36,9 @@ void add_customer(Customer **front, int arrival_time) {
     }
 }
 
-//  removes the cuustomer at the front of the queue and return their arrival time 
+// Queue management: remove customer from front
 int remove_customer(Customer **front) {
-    if (*front == NULL) 
-        return -1;
-    
+    if (*front == NULL) return -1;
     Customer *temp = *front;
     int arrival_time = temp->arrival_time;
     *front = temp->next;
@@ -48,15 +46,14 @@ int remove_customer(Customer **front) {
     return arrival_time;
 }
 
-// To sort integers in ascending order using qsort in C
+// Sorting helper for median
 int compare_int(const void *a, const void *b) {
     return (*(int*)a) - (*(int*)b);
 }
 
 // Mode calculation
-int calculatemode(int arr[], int n) {
-    int max_count = 0;
-    int mode  = arr[0];
+int get_mode(int arr[], int n) {
+    int max_count = 0, mode_value = arr[0];
     for (int i = 0; i < n; i++) {
         int count = 0;
         for (int j = 0; j < n; j++) {
@@ -67,38 +64,33 @@ int calculatemode(int arr[], int n) {
             mode_value = arr[i];
         }
     }
-    return mode;
+    return mode_value;
 }
 
-// calculate mean of integer array 
-double get_mean(int arr[], int size) {
+double get_mean(int arr[], int n) {
     double sum = 0.0;
-    for (int i = 0; i < n; i++) 
-        sum += arr[i];
-    return sum / size;
+    for (int i = 0; i < n; i++) sum += arr[i];
+    return sum / n;
 }
 
-// calculate median of integer array
-double calculateMedian(int arr[], int n) {
+double get_median(int arr[], int n) {
     qsort(arr, n, sizeof(int), compare_int);
-    if (size % 2 == 0)
-        return (arr[size/2 - 1] + arr[size/2]) / 2.0;
+    if (n % 2 == 0)
+        return (arr[n/2 - 1] + arr[n/2]) / 2.0;
     else
-        return arr[size/2];
+        return arr[n/2];
 }
- // claculate population standard deviation of integer array 
+
 double get_stddev(int arr[], int n, double mean) {
     double sum_sq = 0.0;
-    for (int i = 0; i < n; i++)
-        double diff = arr[i] - mean;
-        sumSqDiff += diff * diff;
+    for (int i = 0; i < n; i++) sum_sq += (arr[i] - mean) * (arr[i] - mean);
     return sqrt(sum_sq / n);
 }
 
 int main() {
     int SIMULATION_MINUTES = 480;
     double lambda = 0.0;
-    int tellerAvailableAt = 0; // minute when teller can start next service
+    int teller_free_at = 0; // minute when teller can start next service
     int curr_minute;
     int *wait_times = NULL; // dynamically growing array
     int wait_count = 0;
